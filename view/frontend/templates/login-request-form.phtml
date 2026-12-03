@@ -1,0 +1,36 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+/**
+ * The sign-in page's code request form, printed outside the sign-in form
+ *
+ * The "Email me a sign-in code" button inside the sign-in form submits it. The form holds no field of its own a person
+ * fills: its widget copies the address of the sign-in form's email field into it as it is submitted. The form key is
+ * the page's; on a page the full-page cache stored, the platform's page-cache script writes the visitor's own key into
+ * every form-key field.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+use Hryvinskyi\CustomerSignInEmail\ViewModel\EmailSignIn;
+
+$emailSignIn = $block->getData('view_model');
+if (!$emailSignIn instanceof EmailSignIn || !$emailSignIn->isAvailable()) {
+    return;
+}
+?>
+<form id="<?= $escaper->escapeHtmlAttr($emailSignIn->getRequestFormId()) ?>"
+      method="post"
+      action="<?= $escaper->escapeUrl($emailSignIn->getRequestUrl()) ?>"
+      hidden>
+    <?= $block->getBlockHtml('formkey') ?>
+    <input type="hidden" name="login[username]" value="" data-role="address">
+</form>
+<script type="text/x-magento-init">
+    <?= /* @noEscape */ $emailSignIn->getRequestFormInitJson() ?>
+</script>

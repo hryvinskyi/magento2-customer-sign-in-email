@@ -1,0 +1,30 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+/**
+ * The "Email me a sign-in code" button, among the sign-in form's other ways to sign in
+ *
+ * The button sits inside the sign-in form but belongs to the code request form printed outside it (its `form`
+ * attribute), so the sign-in form's own button stays the one Enter presses, and the scripts bound to the sign-in form
+ * never see this button's submit.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+use Hryvinskyi\CustomerSignInEmail\ViewModel\EmailSignIn;
+
+$emailSignIn = $block->getData('view_model');
+if (!$emailSignIn instanceof EmailSignIn || !$emailSignIn->isAvailable()) {
+    return;
+}
+?>
+<button type="submit"
+        class="action secondary"
+        form="<?= $escaper->escapeHtmlAttr($emailSignIn->getRequestFormId()) ?>">
+    <span><?= $escaper->escapeHtml(__('Email me a sign-in code')) ?></span>
+</button>

@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="1column"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <title>Enter your code</title>
+    </head>
+    <body>
+        <referenceBlock name="page.main.title">
+            <action method="setPageTitle">
+                <argument translate="true" name="title" xsi:type="string">Enter your code</argument>
+            </action>
+        </referenceBlock>
+        <referenceContainer name="content">
+            <!-- Shown for the code this session waits for: never stored by the full-page cache -->
+            <block class="Magento\Framework\View\Element\Template"
+                   name="customer.signin.email.code"
+                   template="Hryvinskyi_CustomerSignInEmail::code.phtml"
+                   cacheable="false">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">Hryvinskyi\CustomerSignInEmail\ViewModel\EmailSignIn</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

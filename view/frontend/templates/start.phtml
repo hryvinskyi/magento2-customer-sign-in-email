@@ -1,0 +1,51 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+/**
+ * The one-field form that requests a sign-in code, posting the address as the sign-in form does
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+use Hryvinskyi\CustomerSignInEmail\ViewModel\EmailSignIn;
+
+$emailSignIn = $block->getData('view_model');
+if (!$emailSignIn instanceof EmailSignIn) {
+    return;
+}
+?>
+<form class="form customer-signin-email-start"
+      method="post"
+      action="<?= $escaper->escapeUrl($emailSignIn->getRequestUrl()) ?>">
+    <?= $block->getBlockHtml('formkey') ?>
+    <fieldset class="fieldset">
+        <p class="field note">
+            <?= $escaper->escapeHtml(__('We will email you a code and a link to sign in. No password needed.')) ?>
+        </p>
+        <div class="field email required">
+            <label class="label" for="customer-signin-email-address">
+                <span><?= $escaper->escapeHtml(__('Email')) ?></span>
+            </label>
+            <div class="control">
+                <input type="email"
+                       name="login[username]"
+                       id="customer-signin-email-address"
+                       class="input-text"
+                       autocomplete="email"
+                       required>
+            </div>
+        </div>
+    </fieldset>
+    <div class="actions-toolbar">
+        <div class="primary">
+            <button type="submit" class="action primary">
+                <span><?= $escaper->escapeHtml(__('Email me a sign-in code')) ?></span>
+            </button>
+        </div>
+    </div>
+</form>

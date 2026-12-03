@@ -1,0 +1,59 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+/**
+ * The form that takes the emailed 6-digit code, and the way back to request a new one
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+use Hryvinskyi\CustomerSignInEmail\ViewModel\EmailSignIn;
+
+$emailSignIn = $block->getData('view_model');
+if (!$emailSignIn instanceof EmailSignIn) {
+    return;
+}
+?>
+<form class="form customer-signin-email-code"
+      method="post"
+      action="<?= $escaper->escapeUrl($emailSignIn->getVerifyUrl()) ?>">
+    <?= $block->getBlockHtml('formkey') ?>
+    <fieldset class="fieldset">
+        <p class="field note">
+            <?= $escaper->escapeHtml(__('Enter the 6-digit code from the email we sent you.')) ?>
+        </p>
+        <div class="field required">
+            <label class="label" for="customer-signin-email-code">
+                <span><?= $escaper->escapeHtml(__('Code')) ?></span>
+            </label>
+            <div class="control">
+                <input type="text"
+                       name="code"
+                       id="customer-signin-email-code"
+                       class="input-text"
+                       inputmode="numeric"
+                       autocomplete="one-time-code"
+                       pattern="[0-9]*"
+                       maxlength="6"
+                       required>
+            </div>
+        </div>
+    </fieldset>
+    <div class="actions-toolbar">
+        <div class="primary">
+            <button type="submit" class="action primary">
+                <span><?= $escaper->escapeHtml(__('Sign in')) ?></span>
+            </button>
+        </div>
+        <div class="secondary">
+            <a class="action" href="<?= $escaper->escapeUrl($emailSignIn->getSignInUrl()) ?>">
+                <span><?= $escaper->escapeHtml(__('Send a new code')) ?></span>
+            </a>
+        </div>
+    </div>
+</form>

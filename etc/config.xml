@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <customer_sign_in>
+            <email>
+                <enabled>1</enabled>
+                <code_lifetime>10</code_lifetime>
+                <failures_per_hour>10</failures_per_hour>
+                <template>customer_sign_in_email_template</template>
+                <sender_identity>general</sender_identity>
+            </email>
+        </customer_sign_in>
+    </default>
+</config>

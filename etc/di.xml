@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Hryvinskyi\CustomerSignInEmail\Model\EmailSignInConfigInterface"
+                type="Hryvinskyi\CustomerSignInEmail\Model\EmailSignInConfig"/>
+    <preference for="Hryvinskyi\CustomerSignInEmail\Model\ChallengeSessionInterface"
+                type="Hryvinskyi\CustomerSignInEmail\Model\Session\CustomerSessionChallenge"/>
+    <preference for="Hryvinskyi\CustomerSignInEmail\Model\SignInCodeMailerInterface"
+                type="Hryvinskyi\CustomerSignInEmail\Model\Mail\TransportSignInCodeMailer"/>
+    <preference for="Hryvinskyi\CustomerSignInEmail\Model\CodeEntryFactoryInterface"
+                type="Hryvinskyi\CustomerSignInEmail\Model\Data\CodeEntryFactoryAdapter"/>
+
+    <!-- Methods join the pool only from a global di.xml: an area di.xml naming this argument replaces the list. -->
+    <type name="Hryvinskyi\CustomerSignIn\Model\MethodPool">
+        <arguments>
+            <argument name="methods" xsi:type="array">
+                <item name="email" xsi:type="object">Hryvinskyi\CustomerSignInEmail\Model\EmailMethod</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <type name="Hryvinskyi\CustomerSignInEmail\Model\Session\CustomerSessionChallenge">
+        <arguments>
+            <argument name="session" xsi:type="object">Magento\Customer\Model\Session\Proxy</argument>
+        </arguments>
+    </type>
+</config>

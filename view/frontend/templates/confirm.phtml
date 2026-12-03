@@ -1,0 +1,43 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+/**
+ * The button that signs in with the opened sign-in link, and the masked address of the account it signs into
+ *
+ * The form carries the form key only: the link's token stays in the session, out of the page. The account is named
+ * before the button, since a visitor may have been sent somebody else's link.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+use Hryvinskyi\CustomerSignInEmail\ViewModel\EmailSignIn;
+use Hryvinskyi\CustomerSignInEmail\ViewModel\HeldLink;
+
+$emailSignIn = $block->getData('view_model');
+if (!$emailSignIn instanceof EmailSignIn) {
+    return;
+}
+$heldLink = $block->getData('held_link');
+$address = $heldLink instanceof HeldLink ? $heldLink->getAddress() : null;
+?>
+<form class="form customer-signin-email-confirm"
+      method="post"
+      action="<?= $escaper->escapeUrl($emailSignIn->getLinkPostUrl()) ?>">
+    <?= $block->getBlockHtml('formkey') ?>
+    <p><?= $escaper->escapeHtml(__('You opened the sign-in link from your email. Continue to sign in.')) ?></p>
+    <?php if ($address !== null): ?>
+        <p><?= $escaper->escapeHtml(__('You are about to sign in as %1.', $address)) ?></p>
+    <?php endif; ?>
+    <div class="actions-toolbar">
+        <div class="primary">
+            <button type="submit" class="action primary">
+                <span><?= $escaper->escapeHtml(__('Continue signing in')) ?></span>
+            </button>
+        </div>
+    </div>
+</form>

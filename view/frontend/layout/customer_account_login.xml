@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="customer.signin.login.alternatives">
+            <!-- Prints an address and wording only, so the sign-in page stays cacheable -->
+            <block class="Magento\Framework\View\Element\Template"
+                   name="customer.signin.email.button"
+                   template="Hryvinskyi_CustomerSignInEmail::login-button.phtml"
+                   before="-">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">Hryvinskyi\CustomerSignInEmail\ViewModel\EmailSignIn</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+        <referenceContainer name="before.body.end">
+            <!-- The form the button submits, outside the sign-in form; its form key is the page's, as the sign-in form's is -->
+            <block class="Magento\Framework\View\Element\Template"
+                   name="customer.signin.email.request.form"
+                   template="Hryvinskyi_CustomerSignInEmail::login-request-form.phtml">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">Hryvinskyi\CustomerSignInEmail\ViewModel\EmailSignIn</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

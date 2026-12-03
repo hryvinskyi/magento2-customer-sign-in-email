@@ -1,0 +1,37 @@
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<!--@subject {{trans "Your sign-in code"}} @-->
+<!--@vars {
+"var customer_name":"Customer name",
+"var code":"Sign-in code",
+"var link_url":"Sign-in link",
+"var lifetime_minutes":"Minutes the code and the link work"
+} @-->
+{{template config_path="design/email/header_template"}}
+
+<p>{{trans "Hello %name," name=$customer_name}}</p>
+<p>{{trans "Your sign-in code is:"}}</p>
+<p style="font-size: 24px; letter-spacing: 4px;"><strong>{{var code}}</strong></p>
+<p>{{trans "Or sign in with one click:"}}</p>
+<table class="button" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+        <td>
+            <table class="inner-wrapper" border="0" cellspacing="0" cellpadding="0" align="center">
+                <tr>
+                    <td align="center">
+                        <a href="{{var link_url}}" target="_blank">{{trans "Sign in"}}</a>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+<p>{{trans "The code and the button work once, for %minutes minutes." minutes=$lifetime_minutes}}</p>
+<p>{{trans "If you did not ask to sign in, you can ignore this email. Nobody can sign in without the code or the button."}}</p>
+
+{{template config_path="design/email/footer_template"}}
