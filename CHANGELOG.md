@@ -5,6 +5,31 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-10
+
+### Changed
+- **Code Lifetime (minutes)** and **Wrong Codes per Hour** are read by the sign-in engine's rule for number settings
+  (`Hryvinskyi\CustomerSignIn\Api\SettingNumberInterface`), at least 1: a value that is not a whole number of 1 or
+  more written with digits alone (` 15 `, `+15`, `0`, an empty value) is read as the default of 10. A code lifetime
+  below a minute was read as one minute, and a value with spaces around it or a sign as its number. The admin and
+  `bin/magento config:set` refuse such a value on save.
+- Requires `hryvinskyi/magento2-customer-sign-in` ^1.1.
+- The 20 code requests a client network may make in an hour are counted by the visitor's address from
+  `hryvinskyi/magento2-client-address` ^1.1: the header the store names under **Stores > Configuration > General >
+  Web > Visitor Address**, or Magento's own resolution when none is named. A visitor who writes a new
+  `X-Forwarded-For` header on each request no longer gets a new allowance each time, on a store that names its
+  proxy's header.
+- Every service of the package is injected through an interface of the package, each bound by a `<preference>` in
+  `etc/di.xml`, so another module can replace one with a preference of its own:
+  - requesting a code: `Model\EmailSignInInterface`, `Model\CodeRequestNoticesInterface`,
+    `Model\RequestThrottleInterface`, `Model\SignInAccountsInterface`;
+  - entering a code or following a link: `Model\CodeSignInInterface` and `Model\LinkSignInInterface` (both
+    `Model\EmailSignInEntry`), `Model\CodeEntryResponderInterface`, `Model\CodeEntryNoticesInterface`;
+  - both: `Model\WrongCodeBudgetInterface` and `Model\AddressBoundSubjectInterface`.
+
+  `Model\EmailSignInNotices` implements both notices interfaces. The constants `PURPOSE` and `MAX_ATTEMPTS` are
+  declared on `EmailSignInInterface`; `EmailSignIn::PURPOSE` and `EmailSignIn::MAX_ATTEMPTS` still read them.
+
 ## [1.0.0] - 2026-12-02
 
 ### Added

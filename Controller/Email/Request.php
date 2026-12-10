@@ -9,14 +9,14 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\CustomerSignInEmail\Controller\Email;
 
+use Hryvinskyi\ClientAddress\Api\ClientAddressInterface;
 use Hryvinskyi\CustomerSignInEmail\Model\CodeRequest;
-use Hryvinskyi\CustomerSignInEmail\Model\EmailSignIn;
-use Hryvinskyi\CustomerSignInEmail\Model\EmailSignInNotices;
+use Hryvinskyi\CustomerSignInEmail\Model\CodeRequestNoticesInterface;
+use Hryvinskyi\CustomerSignInEmail\Model\EmailSignInInterface;
 use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Controller\Result\RedirectFactory;
 use Magento\Framework\Controller\ResultInterface;
-use Magento\Framework\HTTP\PhpEnvironment\RemoteAddress;
 use Magento\Framework\Message\ManagerInterface;
 
 /**
@@ -34,17 +34,17 @@ class Request implements HttpPostActionInterface
 
     /**
      * @param RequestInterface $request
-     * @param RemoteAddress $remoteAddress
-     * @param EmailSignIn $signIn
-     * @param EmailSignInNotices $notices
+     * @param ClientAddressInterface $clientAddress
+     * @param EmailSignInInterface $signIn
+     * @param CodeRequestNoticesInterface $notices
      * @param ManagerInterface $messages
      * @param RedirectFactory $redirects
      */
     public function __construct(
         private readonly RequestInterface $request,
-        private readonly RemoteAddress $remoteAddress,
-        private readonly EmailSignIn $signIn,
-        private readonly EmailSignInNotices $notices,
+        private readonly ClientAddressInterface $clientAddress,
+        private readonly EmailSignInInterface $signIn,
+        private readonly CodeRequestNoticesInterface $notices,
         private readonly ManagerInterface $messages,
         private readonly RedirectFactory $redirects
     ) {
@@ -57,7 +57,7 @@ class Request implements HttpPostActionInterface
     {
         $login = $this->request->getParam('login');
         $address = is_array($login) && is_string($login['username'] ?? null) ? $login['username'] : '';
-        $answer = $this->signIn->requestCode($address, (string)$this->remoteAddress->getRemoteAddress());
+        $answer = $this->signIn->requestCode($address, $this->clientAddress->current());
         if ($answer === CodeRequest::Accepted) {
             $this->messages->addSuccessMessage((string)$this->notices->codeSent($address));
             return $this->redirects->create()->setPath(self::CODE_PAGE);

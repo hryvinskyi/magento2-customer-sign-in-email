@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\CustomerSignInEmail\Controller\Email;
 
+use Hryvinskyi\CustomerSignInEmail\Model\CodeEntryNoticesInterface;
 use Hryvinskyi\CustomerSignInEmail\Model\CodeEntryVerdict;
-use Hryvinskyi\CustomerSignInEmail\Model\EmailSignInEntry;
-use Hryvinskyi\CustomerSignInEmail\Model\EmailSignInNotices;
+use Hryvinskyi\CustomerSignInEmail\Model\LinkSignInInterface;
 use Magento\Framework\App\Action\HttpGetActionInterface;
 use Magento\Framework\Controller\Result\RedirectFactory;
 use Magento\Framework\Controller\ResultInterface;
@@ -26,18 +26,18 @@ use Magento\Framework\View\Result\PageFactory;
 class Confirm implements HttpGetActionInterface
 {
     /**
-     * @param EmailSignInEntry $entry
+     * @param LinkSignInInterface $entry
      * @param PageFactory $pages
      * @param RedirectFactory $redirects
      * @param ManagerInterface $messages
-     * @param EmailSignInNotices $notices
+     * @param CodeEntryNoticesInterface $notices
      */
     public function __construct(
-        private readonly EmailSignInEntry $entry,
+        private readonly LinkSignInInterface $entry,
         private readonly PageFactory $pages,
         private readonly RedirectFactory $redirects,
         private readonly ManagerInterface $messages,
-        private readonly EmailSignInNotices $notices
+        private readonly CodeEntryNoticesInterface $notices
     ) {
     }
 

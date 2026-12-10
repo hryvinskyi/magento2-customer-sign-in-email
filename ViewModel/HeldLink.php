@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\CustomerSignInEmail\ViewModel;
 
-use Hryvinskyi\CustomerSignInEmail\Model\EmailSignInEntry;
+use Hryvinskyi\CustomerSignInEmail\Model\LinkSignInInterface;
 use Magento\Customer\Api\CustomerRepositoryInterface;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
@@ -25,11 +25,11 @@ use Magento\Framework\View\Element\Block\ArgumentInterface;
 class HeldLink implements ArgumentInterface
 {
     /**
-     * @param EmailSignInEntry $entry
+     * @param LinkSignInInterface $entry
      * @param CustomerRepositoryInterface $customers
      */
     public function __construct(
-        private readonly EmailSignInEntry $entry,
+        private readonly LinkSignInInterface $entry,
         private readonly CustomerRepositoryInterface $customers
     ) {
     }

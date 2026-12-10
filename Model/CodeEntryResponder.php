@@ -21,7 +21,7 @@ use Magento\Framework\Message\ManagerInterface;
  * A finished first step is answered as every sign-in step of the storefront is. A wrong code that allows more
  * entries goes back to the code page; anything else that did not work goes to the sign-in page, to request a new code.
  */
-class CodeEntryResponder
+class CodeEntryResponder implements CodeEntryResponderInterface
 {
     private const CODE_PAGE = 'customersignin/email/code';
     private const SIGN_IN_PAGE = 'customer/account/login';
@@ -30,21 +30,18 @@ class CodeEntryResponder
      * @param OutcomeResponderInterface $outcomes
      * @param RedirectFactory $redirects
      * @param ManagerInterface $messages
-     * @param EmailSignInNotices $notices
+     * @param CodeEntryNoticesInterface $notices
      */
     public function __construct(
         private readonly OutcomeResponderInterface $outcomes,
         private readonly RedirectFactory $redirects,
         private readonly ManagerInterface $messages,
-        private readonly EmailSignInNotices $notices
+        private readonly CodeEntryNoticesInterface $notices
     ) {
     }
 
     /**
-     * Answer an entry with a redirect, and a message when it did not work
-     *
-     * @param CodeEntry $entry
-     * @return ResultInterface
+     * @inheritDoc
      */
     public function respond(CodeEntry $entry): ResultInterface
     {

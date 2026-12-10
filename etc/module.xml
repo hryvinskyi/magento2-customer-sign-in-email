@@ -15,6 +15,7 @@
             <module name="Magento_Store"/>
             <module name="Magento_Email"/>
             <module name="Magento_Theme"/>
+            <module name="Hryvinskyi_ClientAddress"/>
             <module name="Hryvinskyi_Clock"/>
             <module name="Hryvinskyi_RateLimit"/>
             <module name="Hryvinskyi_VerificationCode"/>

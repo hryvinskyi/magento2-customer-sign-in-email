@@ -23,18 +23,8 @@ use Magento\Store\Model\StoreManagerInterface;
  * codes of the hour are spent, account or not, gets no new code and nothing is counted. Requests are counted before
  * anything is looked up.
  */
-class EmailSignIn
+class EmailSignIn implements EmailSignInInterface
 {
-    /**
-     * What the codes are issued for in the code store
-     */
-    public const PURPOSE = 'customer_sign_in_email';
-
-    /**
-     * How many entries a code allows
-     */
-    public const MAX_ATTEMPTS = 5;
-
     /**
      * How many digits a code has
      */
@@ -43,38 +33,31 @@ class EmailSignIn
     /**
      * @param EmailSignInConfigInterface $config
      * @param StoreManagerInterface $stores
-     * @param RequestThrottle $throttle
-     * @param SignInAccounts $accounts
+     * @param RequestThrottleInterface $throttle
+     * @param SignInAccountsInterface $accounts
      * @param VerificationCodesInterface $codes
      * @param SignInCodeMailerInterface $mailer
      * @param ChallengeSessionInterface $session
      * @param UtcClockInterface $clock
-     * @param WrongCodeBudget $wrongCodes
-     * @param AddressBoundSubject $subjects
+     * @param WrongCodeBudgetInterface $wrongCodes
+     * @param AddressBoundSubjectInterface $subjects
      */
     public function __construct(
         private readonly EmailSignInConfigInterface $config,
         private readonly StoreManagerInterface $stores,
-        private readonly RequestThrottle $throttle,
-        private readonly SignInAccounts $accounts,
+        private readonly RequestThrottleInterface $throttle,
+        private readonly SignInAccountsInterface $accounts,
         private readonly VerificationCodesInterface $codes,
         private readonly SignInCodeMailerInterface $mailer,
         private readonly ChallengeSessionInterface $session,
         private readonly UtcClockInterface $clock,
-        private readonly WrongCodeBudget $wrongCodes,
-        private readonly AddressBoundSubject $subjects
+        private readonly WrongCodeBudgetInterface $wrongCodes,
+        private readonly AddressBoundSubjectInterface $subjects
     ) {
     }
 
     /**
-     * Send a sign-in code to the account of an address, when there is one, and wait for it in the session
-     *
-     * The address is trimmed and lower-cased, so it is looked up and counted the same however it was typed.
-     *
-     * @param string $address The address as the visitor typed it
-     * @param string $clientAddress The network address of the client that asks
-     * @return CodeRequest
-     * @phpstan-impure
+     * @inheritDoc
      */
     public function requestCode(string $address, string $clientAddress): CodeRequest
     {

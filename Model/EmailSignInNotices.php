@@ -15,7 +15,7 @@ use Magento\Framework\Phrase;
 /**
  * The sentences the email sign-in pages tell a visitor, each translated
  */
-class EmailSignInNotices
+class EmailSignInNotices implements CodeRequestNoticesInterface, CodeEntryNoticesInterface
 {
     /**
      * @param Escaper $escaper
@@ -25,12 +25,9 @@ class EmailSignInNotices
     }
 
     /**
-     * That a code was sent, said the same whether or not an account exists for the address
+     * @inheritDoc
      *
      * The address is the visitor's own input, so it is escaped before it joins the sentence.
-     *
-     * @param string $address
-     * @return Phrase
      */
     public function codeSent(string $address): Phrase
     {
@@ -41,12 +38,9 @@ class EmailSignInNotices
     }
 
     /**
-     * Why a request for a code was refused
+     * @inheritDoc
      *
      * Each refusal of the closed set has a sentence of its own; an accepted request is told with codeSent().
-     *
-     * @param CodeRequest $refusal
-     * @return Phrase
      */
     public function requestRefused(CodeRequest $refusal): Phrase
     {
@@ -60,13 +54,9 @@ class EmailSignInNotices
     }
 
     /**
-     * Why an entered code or a followed link did not finish the first step
+     * @inheritDoc
      *
      * Each refusal of the closed set has a sentence of its own; a completed entry is answered by the sign-in.
-     *
-     * @param CodeEntryVerdict $verdict
-     * @param int $attemptsLeft
-     * @return Phrase
      */
     public function entryRefused(CodeEntryVerdict $verdict, int $attemptsLeft): Phrase
     {

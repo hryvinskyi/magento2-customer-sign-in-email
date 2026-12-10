@@ -23,7 +23,7 @@ use Magento\Store\Model\StoreManagerInterface;
  * a burst at the end of one hour and another at the start of the next are counted together. When the counters cannot
  * count, the budget is never spent and the per-code entries still bound the guessing.
  */
-class WrongCodeBudget
+class WrongCodeBudget implements WrongCodeBudgetInterface
 {
     private const BUCKET = 'customer_sign_in_email_wrong';
     private const WINDOW_SECONDS = 3600;
@@ -43,10 +43,7 @@ class WrongCodeBudget
     }
 
     /**
-     * Whether the address has no wrong codes left within the hour, without counting anything
-     *
-     * @param string $address The address as it is counted
-     * @return bool
+     * @inheritDoc
      */
     public function isSpent(string $address): bool
     {
@@ -54,10 +51,7 @@ class WrongCodeBudget
     }
 
     /**
-     * Count one wrong code entered for the address
-     *
-     * @param string $address The address as it is counted
-     * @return void
+     * @inheritDoc
      */
     public function countWrongCode(string $address): void
     {

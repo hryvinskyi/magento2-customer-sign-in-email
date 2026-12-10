@@ -22,7 +22,7 @@ use Hryvinskyi\RateLimit\Api\RuleRateLimiterInterface;
  * a burst at the end of one window and another at the start of the next through. A request the first limit refuses
  * is not counted against the second.
  */
-class RequestThrottle
+class RequestThrottle implements RequestThrottleInterface
 {
     private const ADDRESS_BUCKET = 'customer_sign_in_email_address';
     private const ADDRESS_LIMIT = 3;
@@ -44,11 +44,7 @@ class RequestThrottle
     }
 
     /**
-     * Count one request, and tell whether it may go on
-     *
-     * @param string $address The address a code is requested for, as it is counted
-     * @param string $clientAddress The network address of the client that asks
-     * @return bool
+     * @inheritDoc
      */
     public function allows(string $address, string $clientAddress): bool
     {

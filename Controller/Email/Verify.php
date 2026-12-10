@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\CustomerSignInEmail\Controller\Email;
 
-use Hryvinskyi\CustomerSignInEmail\Model\CodeEntryResponder;
-use Hryvinskyi\CustomerSignInEmail\Model\EmailSignInEntry;
+use Hryvinskyi\CustomerSignInEmail\Model\CodeEntryResponderInterface;
+use Hryvinskyi\CustomerSignInEmail\Model\CodeSignInInterface;
 use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Controller\ResultInterface;
@@ -22,13 +22,13 @@ class Verify implements HttpPostActionInterface
 {
     /**
      * @param RequestInterface $request
-     * @param EmailSignInEntry $entry
-     * @param CodeEntryResponder $responder
+     * @param CodeSignInInterface $entry
+     * @param CodeEntryResponderInterface $responder
      */
     public function __construct(
         private readonly RequestInterface $request,
-        private readonly EmailSignInEntry $entry,
-        private readonly CodeEntryResponder $responder
+        private readonly CodeSignInInterface $entry,
+        private readonly CodeEntryResponderInterface $responder
     ) {
     }
 

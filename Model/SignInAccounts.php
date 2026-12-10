@@ -19,7 +19,7 @@ use Magento\Framework\Exception\NoSuchEntityException;
  *
  * An account that still waits for its address to be confirmed cannot sign in, so it is not found either.
  */
-class SignInAccounts
+class SignInAccounts implements SignInAccountsInterface
 {
     /**
      * @param CustomerRepositoryInterface $customers
@@ -32,11 +32,7 @@ class SignInAccounts
     }
 
     /**
-     * Find the account of an address on a website
-     *
-     * @param string $email
-     * @param int $websiteId
-     * @return CustomerInterface|null
+     * @inheritDoc
      */
     public function find(string $email, int $websiteId): ?CustomerInterface
     {

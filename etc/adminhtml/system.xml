@@ -22,6 +22,7 @@
                        showInWebsite="1" canRestore="1">
                     <label>Code Lifetime (minutes)</label>
                     <comment>How long the code and the link in the email work.</comment>
+                    <backend_model>Hryvinskyi\CustomerSignIn\Model\Config\Backend\NumberOfOneOrMore</backend_model>
                     <validate>required-entry validate-digits validate-greater-than-zero</validate>
                     <depends>
                         <field id="enabled">1</field>
@@ -31,6 +32,7 @@
                        showInWebsite="1" canRestore="1">
                     <label>Wrong Codes per Hour</label>
                     <comment>Across all codes sent to one email address. When reached, entered codes are refused and no new code is sent until the hour has passed.</comment>
+                    <backend_model>Hryvinskyi\CustomerSignIn\Model\Config\Backend\NumberOfOneOrMore</backend_model>
                     <validate>required-entry validate-digits validate-greater-than-zero</validate>
                     <depends>
                         <field id="enabled">1</field>

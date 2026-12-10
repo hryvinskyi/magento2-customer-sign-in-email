@@ -16,6 +16,26 @@
                 type="Hryvinskyi\CustomerSignInEmail\Model\Mail\TransportSignInCodeMailer"/>
     <preference for="Hryvinskyi\CustomerSignInEmail\Model\CodeEntryFactoryInterface"
                 type="Hryvinskyi\CustomerSignInEmail\Model\Data\CodeEntryFactoryAdapter"/>
+    <preference for="Hryvinskyi\CustomerSignInEmail\Model\EmailSignInInterface"
+                type="Hryvinskyi\CustomerSignInEmail\Model\EmailSignIn"/>
+    <preference for="Hryvinskyi\CustomerSignInEmail\Model\CodeRequestNoticesInterface"
+                type="Hryvinskyi\CustomerSignInEmail\Model\EmailSignInNotices"/>
+    <preference for="Hryvinskyi\CustomerSignInEmail\Model\RequestThrottleInterface"
+                type="Hryvinskyi\CustomerSignInEmail\Model\RequestThrottle"/>
+    <preference for="Hryvinskyi\CustomerSignInEmail\Model\SignInAccountsInterface"
+                type="Hryvinskyi\CustomerSignInEmail\Model\SignInAccounts"/>
+    <preference for="Hryvinskyi\CustomerSignInEmail\Model\WrongCodeBudgetInterface"
+                type="Hryvinskyi\CustomerSignInEmail\Model\WrongCodeBudget"/>
+    <preference for="Hryvinskyi\CustomerSignInEmail\Model\AddressBoundSubjectInterface"
+                type="Hryvinskyi\CustomerSignInEmail\Model\AddressBoundSubject"/>
+    <preference for="Hryvinskyi\CustomerSignInEmail\Model\CodeSignInInterface"
+                type="Hryvinskyi\CustomerSignInEmail\Model\EmailSignInEntry"/>
+    <preference for="Hryvinskyi\CustomerSignInEmail\Model\LinkSignInInterface"
+                type="Hryvinskyi\CustomerSignInEmail\Model\EmailSignInEntry"/>
+    <preference for="Hryvinskyi\CustomerSignInEmail\Model\CodeEntryNoticesInterface"
+                type="Hryvinskyi\CustomerSignInEmail\Model\EmailSignInNotices"/>
+    <preference for="Hryvinskyi\CustomerSignInEmail\Model\CodeEntryResponderInterface"
+                type="Hryvinskyi\CustomerSignInEmail\Model\CodeEntryResponder"/>
 
     <!-- Methods join the pool only from a global di.xml: an area di.xml naming this argument replaces the list. -->
     <type name="Hryvinskyi\CustomerSignIn\Model\MethodPool">

@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\CustomerSignInEmail\Controller\Email;
 
-use Hryvinskyi\CustomerSignInEmail\Model\CodeEntryResponder;
-use Hryvinskyi\CustomerSignInEmail\Model\EmailSignInEntry;
+use Hryvinskyi\CustomerSignInEmail\Model\CodeEntryResponderInterface;
+use Hryvinskyi\CustomerSignInEmail\Model\LinkSignInInterface;
 use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\ResultInterface;
 
@@ -20,12 +20,12 @@ use Magento\Framework\Controller\ResultInterface;
 class LinkPost implements HttpPostActionInterface
 {
     /**
-     * @param EmailSignInEntry $entry
-     * @param CodeEntryResponder $responder
+     * @param LinkSignInInterface $entry
+     * @param CodeEntryResponderInterface $responder
      */
     public function __construct(
-        private readonly EmailSignInEntry $entry,
-        private readonly CodeEntryResponder $responder
+        private readonly LinkSignInInterface $entry,
+        private readonly CodeEntryResponderInterface $responder
     ) {
     }
 

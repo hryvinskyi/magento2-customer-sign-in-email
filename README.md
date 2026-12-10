@@ -53,6 +53,8 @@ The customer is signed in and goes where the store's own sign-in would have sent
 | **Sign-in Code Email Template** | `customer_sign_in/email/template` | Store view | **Sign-in Code** | The email the code goes out in. |
 | **Email Sender** | `customer_sign_in/email/sender_identity` | Store view | **General Contact** | The store email address the code comes from. |
 
+**Code Lifetime (minutes)** and **Wrong Codes per Hour** are whole numbers of 1 or more, written with digits alone. Another value (` 15 `, `+15`, `0`) is refused on save, in the admin and through `bin/magento config:set`; written into `app/etc/env.php` by hand, it gives the default of 10.
+
 The last four show while **Enable Sign-in by Email Code** is **Yes**. To change the wording of the email, create a template from **Sign-in Code** under **Marketing** > **Communications** > **Email Templates** (**Add New Template**, **Load Default Template**) and choose it in **Sign-in Code Email Template**.
 
 ### When it is switched off
@@ -64,7 +66,7 @@ The sign-in page does not show the button. The page **Sign in with an email code
 - **Codes.** Six digits, used once, valid for **Code Lifetime (minutes)**, 5 entries each. The code and the button of one email are one code: using either ends both.
 - **The account must still have the address.** A code or a button works only while the account has the email address it was sent to.
 - **Which accounts get a code.** Only an account that can sign in on the current website. An account that still waits for its email confirmation gets none.
-- **Requests.** At most 3 codes for one address in any 15 minutes, and 20 requests from one client network in any hour. An office or a mobile network shares one address among many visitors.
+- **Requests.** At most 3 codes for one address in any 15 minutes, and 20 requests from one client network in any hour. An office or a mobile network shares one address among many visitors. The client's address is the one the header named under **Stores > Configuration > General > Web > Visitor Address > Visitor Address Header** holds, or, with no header named, the one Magento resolves (see `hryvinskyi/magento2-client-address`).
 - **Wrong codes.** At most **Wrong Codes per Hour** for one address in any hour, whether or not an account has it.
 - **Nothing to add.** Every customer can sign in by email code while it is switched on: there is no section for it on **Sign-in & Security**, and it never appears in the admin's **Sign-in methods** tab.
 - **Mail failures.** An email that cannot be sent is logged without the code or the link. The visitor sees the same message as for a sent one.
@@ -82,7 +84,7 @@ The sign-in page does not show the button. The page **Sign in with an email code
 
 - Magento Open Source or Adobe Commerce 2.4.x with a Luma-based theme. The suite is built and tested on 2.4.9.
 - PHP 8.1 to 8.5.
-- `hryvinskyi/magento2-customer-sign-in-api`, `-customer-sign-in` and `-customer-sign-in-frontend` ^1.0, `hryvinskyi/magento2-verification-code` ^1.0, `hryvinskyi/magento2-rate-limit` ^1.1 and `hryvinskyi/magento2-clock` ^1.0.
+- `hryvinskyi/magento2-customer-sign-in` ^1.1, `-customer-sign-in-api` and `-customer-sign-in-frontend` ^1.0, `hryvinskyi/magento2-verification-code` ^1.0, `hryvinskyi/magento2-rate-limit` ^1.1, `hryvinskyi/magento2-clock` ^1.0 and `hryvinskyi/magento2-client-address` ^1.1.
 - The platform's Config, Customer, Email, Store and Theme modules.
 
 ## Installation
@@ -91,7 +93,7 @@ Run from the Magento root. `hryvinskyi/magento2-customer-sign-in-pack` installs 
 
 ```bash
 composer require hryvinskyi/magento2-customer-sign-in-email
-bin/magento module:enable Hryvinskyi_Clock Hryvinskyi_RateLimit Hryvinskyi_VerificationCode Hryvinskyi_CustomerSignInApi Hryvinskyi_CustomerSignIn Hryvinskyi_CustomerSignInFrontend Hryvinskyi_CustomerSignInEmail
+bin/magento module:enable Hryvinskyi_ClientAddress Hryvinskyi_Clock Hryvinskyi_RateLimit Hryvinskyi_VerificationCode Hryvinskyi_CustomerSignInApi Hryvinskyi_CustomerSignIn Hryvinskyi_CustomerSignInFrontend Hryvinskyi_CustomerSignInEmail
 bin/magento setup:upgrade
 bin/magento setup:di:compile  # production mode only
 bin/magento setup:static-content:deploy -f  # production mode only

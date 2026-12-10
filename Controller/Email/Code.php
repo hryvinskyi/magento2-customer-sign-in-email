@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\CustomerSignInEmail\Controller\Email;
 
-use Hryvinskyi\CustomerSignInEmail\Model\EmailSignInEntry;
+use Hryvinskyi\CustomerSignInEmail\Model\CodeSignInInterface;
 use Magento\Framework\App\Action\HttpGetActionInterface;
 use Magento\Framework\Controller\Result\RedirectFactory;
 use Magento\Framework\Controller\ResultInterface;
@@ -21,12 +21,12 @@ use Magento\Framework\View\Result\PageFactory;
 class Code implements HttpGetActionInterface
 {
     /**
-     * @param EmailSignInEntry $entry
+     * @param CodeSignInInterface $entry
      * @param PageFactory $pages
      * @param RedirectFactory $redirects
      */
     public function __construct(
-        private readonly EmailSignInEntry $entry,
+        private readonly CodeSignInInterface $entry,
         private readonly PageFactory $pages,
         private readonly RedirectFactory $redirects
     ) {

@@ -22,7 +22,7 @@ use Magento\Framework\Exception\NoSuchEntityException;
  * only while the account still has that address: once the address changes, or the account is gone, it no longer
  * works.
  */
-class AddressBoundSubject
+class AddressBoundSubject implements AddressBoundSubjectInterface
 {
     private const SEPARATOR = ':';
 
@@ -37,10 +37,7 @@ class AddressBoundSubject
     }
 
     /**
-     * The subject a code for an account is issued for
-     *
-     * @param CustomerInterface $customer
-     * @return string
+     * @inheritDoc
      */
     public function of(CustomerInterface $customer): string
     {
@@ -48,10 +45,7 @@ class AddressBoundSubject
     }
 
     /**
-     * The account a verified subject signs into, while it still has the address the code was sent to
-     *
-     * @param string $subject
-     * @return int|null Null for a subject of another shape, an account that is gone, or one whose address changed
+     * @inheritDoc
      */
     public function accountOf(string $subject): ?int
     {

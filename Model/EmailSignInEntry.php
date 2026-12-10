@@ -29,7 +29,7 @@ use Hryvinskyi\VerificationCode\Api\VerificationStatus;
  * held in the session and only checked when its confirmation page is shown; it is used, and dropped, only when that
  * page's button is pressed.
  */
-class EmailSignInEntry
+class EmailSignInEntry implements CodeSignInInterface, LinkSignInInterface
 {
     /**
      * @param VerificationCodesInterface $codes
@@ -37,8 +37,8 @@ class EmailSignInEntry
      * @param SignInFlowInterface $flow
      * @param CodeEntryFactoryInterface $entries
      * @param UtcClockInterface $clock
-     * @param WrongCodeBudget $wrongCodes
-     * @param AddressBoundSubject $subjects
+     * @param WrongCodeBudgetInterface $wrongCodes
+     * @param AddressBoundSubjectInterface $subjects
      */
     public function __construct(
         private readonly VerificationCodesInterface $codes,
@@ -46,15 +46,13 @@ class EmailSignInEntry
         private readonly SignInFlowInterface $flow,
         private readonly CodeEntryFactoryInterface $entries,
         private readonly UtcClockInterface $clock,
-        private readonly WrongCodeBudget $wrongCodes,
-        private readonly AddressBoundSubject $subjects
+        private readonly WrongCodeBudgetInterface $wrongCodes,
+        private readonly AddressBoundSubjectInterface $subjects
     ) {
     }
 
     /**
-     * Whether the session waits for a code, real or decoy
-     *
-     * @return bool
+     * @inheritDoc
      */
     public function hasChallenge(): bool
     {
@@ -62,11 +60,7 @@ class EmailSignInEntry
     }
 
     /**
-     * Take a code the visitor entered
-     *
-     * @param string $code
-     * @return CodeEntry
-     * @phpstan-impure
+     * @inheritDoc
      */
     public function enterCode(string $code): CodeEntry
     {
@@ -84,10 +78,7 @@ class EmailSignInEntry
     }
 
     /**
-     * Hold the token of a sign-in link the visitor opened
-     *
-     * @param string $token
-     * @return void
+     * @inheritDoc
      */
     public function holdLinkToken(string $token): void
     {
@@ -99,9 +90,7 @@ class EmailSignInEntry
     }
 
     /**
-     * Whether the held sign-in link still works, without using it
-     *
-     * @return bool
+     * @inheritDoc
      */
     public function isLinkLive(): bool
     {
@@ -109,9 +98,7 @@ class EmailSignInEntry
     }
 
     /**
-     * Get the customer the held sign-in link signs into, without using it
-     *
-     * @return int|null Null when no link is held, or the held one no longer works
+     * @inheritDoc
      */
     public function heldLinkCustomerId(): ?int
     {
@@ -120,13 +107,11 @@ class EmailSignInEntry
             return null;
         }
 
-        return $this->verifiedCustomerId($this->codes->checkLinkToken(EmailSignIn::PURPOSE, $token));
+        return $this->verifiedCustomerId($this->codes->checkLinkToken(EmailSignInInterface::PURPOSE, $token));
     }
 
     /**
-     * Use the held sign-in link; it is dropped whether it worked or not
-     *
-     * @return CodeEntry
+     * @inheritDoc
      */
     public function followLink(): CodeEntry
     {
@@ -135,7 +120,7 @@ class EmailSignInEntry
         if ($token === null) {
             return $this->entries->linkNoLongerWorks();
         }
-        $result = $this->codes->verifyLinkToken(EmailSignIn::PURPOSE, $token);
+        $result = $this->codes->verifyLinkToken(EmailSignInInterface::PURPOSE, $token);
         $customerId = $this->verifiedCustomerId($result);
         if ($customerId === null) {
             return $this->entries->linkNoLongerWorks();

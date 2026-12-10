@@ -11,12 +11,16 @@ namespace Hryvinskyi\CustomerSignInEmail\Test\Integration\Controller;
 
 use Hryvinskyi\CustomerSignInEmail\Test\Integration\Fixture\Container;
 use Hryvinskyi\CustomerSignInEmail\Test\Integration\Fixture\StorefrontTestCase;
+use Laminas\Stdlib\ParametersInterface;
 use Magento\Customer\Test\Fixture\Customer as CustomerFixture;
+use Magento\Framework\App\RequestInterface;
+use Magento\Framework\HTTP\PhpEnvironment\RemoteAddress;
 use Magento\Store\Model\ScopeInterface;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Fixture\Config;
 use Magento\TestFramework\Fixture\DataFixture;
 use Magento\TestFramework\Fixture\DbIsolation;
+use Magento\TestFramework\Request;
 
 /**
  * Signing in with a code sent by email, through the storefront's pages:
@@ -29,6 +33,8 @@ use Magento\TestFramework\Fixture\DbIsolation;
  *   entries as for an account;
  * - five wrong codes, or the right code after ten minutes, leave the code dead and the visitor told to request a new
  *   one; a fourth request for one address within fifteen minutes sends nothing and asks to wait;
+ * - the twenty requests a network may make within an hour are counted by the visitor's address the store's proxy
+ *   header names, so a visitor who writes a new X-Forwarded-For each time is still refused the twenty-first;
  * - once the wrong codes an address may have within an hour, a website setting, are spent, even the right code is
  *   refused and no new code is sent to the address;
  * - an account with a second step goes on to the second-step page instead of being signed in;
@@ -41,6 +47,18 @@ class EmailCodeSignInTest extends StorefrontTestCase
     private const SENT = 'If an account exists for %s, we sent a sign-in code to it.';
     private const NO_LONGER_WORKS = 'This code no longer works. Request a new code.';
     private const TOO_MANY_WRONG_CODES = 'Too many wrong codes. Wait an hour and request a new code.';
+    private const TOO_MANY_REQUESTS = 'Too many sign-in codes were requested. Wait a few minutes and try again.';
+    private const TRUSTED_HEADER = 'web/client_address/trusted_header';
+    private const VISITOR_HEADER = 'X-Visitor-Address';
+
+    /**
+     * @inheritDoc
+     */
+    protected function tearDown(): void
+    {
+        Container::get(RemoteAddress::class)->_resetState();
+        parent::tearDown();
+    }
 
     public function testTheSignInPageOffersAnEmailCodeAmongTheOtherWaysToSignInThroughAFormOfItsOwn(): void
     {
@@ -208,11 +226,23 @@ class EmailCodeSignInTest extends StorefrontTestCase
         $this->requestCode($email);
 
         self::assertCount(3, $this->mails->bodiesTo($email));
-        self::assertSame(
-            ['Too many sign-in codes were requested. Wait a few minutes and try again.'],
-            $this->messages('error')
-        );
+        self::assertSame([self::TOO_MANY_REQUESTS], $this->messages('error'));
         self::assertStringContainsString('customer/account/login', $this->location());
+    }
+
+    #[Config(self::TRUSTED_HEADER, self::VISITOR_HEADER)]
+    public function testOneVisitorSendingANewForwardedForEachTimeStillMeetsTheLimitOfItsNetwork(): void
+    {
+        for ($request = 1; $request <= 20; $request++) {
+            $this->nextRequestFrom('203.0.113.77', '198.51.100.' . $request);
+            $this->requestCode(sprintf('visitor%d@example.com', $request));
+        }
+        self::assertSame([], $this->messages('error'));
+
+        $this->nextRequestFrom('203.0.113.77', '198.51.100.21');
+        $this->requestCode('visitor21@example.com');
+
+        self::assertSame([self::TOO_MANY_REQUESTS], $this->messages('error'));
     }
 
     #[
@@ -277,6 +307,32 @@ class EmailCodeSignInTest extends StorefrontTestCase
         self::assertSame([], $this->mails->bodiesTo($email));
         self::assertSame(['Email sign-in is not available.'], $this->messages('error'));
         self::assertStringContainsString('customer/account/login', $this->location());
+    }
+
+    /**
+     * Start the browser's next request, sent through the store's proxy for a visitor
+     *
+     * The proxy sets the header the store names to the visitor's address; the X-Forwarded-For header is whatever the
+     * visitor wrote. Magento resolves the address of each request anew, as a new process would.
+     *
+     * @param string $visitor
+     * @param string $forwardedFor
+     * @return void
+     */
+    private function nextRequestFrom(string $visitor, string $forwardedFor): void
+    {
+        $this->nextRequest();
+        $request = Container::get(RequestInterface::class);
+        if (!$request instanceof Request) {
+            throw new \LogicException('The test application has no test request.');
+        }
+        $server = $request->getServer();
+        if (!$server instanceof ParametersInterface) {
+            throw new \LogicException('The test request has no server parameters.');
+        }
+        $server->set('HTTP_X_VISITOR_ADDRESS', $visitor);
+        $server->set('HTTP_X_FORWARDED_FOR', $forwardedFor);
+        Container::get(RemoteAddress::class)->_resetState();
     }
 
     /**

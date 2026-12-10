@@ -80,6 +80,14 @@ class SignInFlowFake implements SignInFlowInterface
     /**
      * @inheritDoc
      */
+    public function pendingEndedBy(): ?RefusalReason
+    {
+        return null;
+    }
+
+    /**
+     * @inheritDoc
+     */
     public function cancelPending(): void
     {
     }

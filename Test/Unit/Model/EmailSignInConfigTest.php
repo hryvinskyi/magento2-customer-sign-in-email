@@ -9,15 +9,17 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\CustomerSignInEmail\Test\Unit\Model;
 
+use Hryvinskyi\CustomerSignIn\Model\SettingNumber;
 use Hryvinskyi\CustomerSignInEmail\Model\EmailSignInConfig;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Settings that stay in range whatever is stored:
+ * Both numbers are read by the suite's rule for number settings, at least one, with a shipped default of ten for a
+ * value below one or mistyped:
  * - a code always lives at least a minute: the code store refuses a shorter one, which would break every request;
- * - the wrong codes of an hour are always bounded.
+ * - the wrong codes of an hour are always bounded: a budget of none would count nothing at all.
  */
 class EmailSignInConfigTest extends TestCase
 {
@@ -27,8 +29,9 @@ class EmailSignInConfigTest extends TestCase
     public static function storedLifetimes(): array
     {
         return [
-            'below a minute' => ['0', 1],
-            'a whole number of minutes' => ['15', 15],
+            'a minute, the least value, is kept' => ['1', 1],
+            'below a minute gives ten minutes' => ['0', 10],
+            'a mistyped lifetime gives ten minutes' => [' 15 ', 10],
         ];
     }
 
@@ -38,7 +41,10 @@ class EmailSignInConfigTest extends TestCase
         $scopeConfig = self::createStub(ScopeConfigInterface::class);
         $scopeConfig->method('getValue')->willReturn($stored);
 
-        self::assertSame($minutes, (new EmailSignInConfig($scopeConfig))->codeLifetimeMinutes(1));
+        self::assertSame(
+            $minutes,
+            (new EmailSignInConfig($scopeConfig, new SettingNumber()))->codeLifetimeMinutes(1)
+        );
     }
 
     /**
@@ -47,20 +53,21 @@ class EmailSignInConfigTest extends TestCase
     public static function storedWrongCodeBudgets(): array
     {
         return [
-            'below one' => ['0', 10],
-            'one' => ['1', 1],
+            'one, the least value, is kept' => ['1', 1],
+            'below one gives ten' => ['0', 10],
+            'a mistyped budget gives ten' => ['+15', 10],
         ];
     }
 
-    /**
-     * A budget of no wrong codes would count nothing at all, so a stored value below one falls back to ten
-     */
     #[DataProvider('storedWrongCodeBudgets')]
     public function testTheWrongCodesOfAnHourAreNeverUnbounded(mixed $stored, int $budget): void
     {
         $scopeConfig = self::createStub(ScopeConfigInterface::class);
         $scopeConfig->method('getValue')->willReturn($stored);
 
-        self::assertSame($budget, (new EmailSignInConfig($scopeConfig))->wrongCodesPerHour(1));
+        self::assertSame(
+            $budget,
+            (new EmailSignInConfig($scopeConfig, new SettingNumber()))->wrongCodesPerHour(1)
+        );
     }
 }

@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\CustomerSignInEmail\Controller\Email;
 
-use Hryvinskyi\CustomerSignInEmail\Model\EmailSignInEntry;
+use Hryvinskyi\CustomerSignInEmail\Model\LinkSignInInterface;
 use Magento\Framework\App\Action\HttpGetActionInterface;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Controller\Result\RedirectFactory;
@@ -26,12 +26,12 @@ class Link implements HttpGetActionInterface
 {
     /**
      * @param RequestInterface $request
-     * @param EmailSignInEntry $entry
+     * @param LinkSignInInterface $entry
      * @param RedirectFactory $redirects
      */
     public function __construct(
         private readonly RequestInterface $request,
-        private readonly EmailSignInEntry $entry,
+        private readonly LinkSignInInterface $entry,
         private readonly RedirectFactory $redirects
     ) {
     }
